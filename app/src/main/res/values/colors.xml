@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FF0A0E13</color>
+    <color name="panel">#FF141C28</color>
+    <color name="ink">#FFE7EDF5</color>
+    <color name="ink_dim">#FF8A97A8</color>
+
+    <!-- One colour per axis. X cyan, Y pink, Z lime: far enough apart to survive the rotation
+         and to read on a foldable's outdoor brightness. -->
+    <color name="axis_x">#FF38BDF8</color>
+    <color name="axis_y">#FFF472B6</color>
+    <color name="axis_z">#FFA3E635</color>
+
+    <color name="grid_faint">#1FFFFFFF</color>
+    <color name="grid_strong">#59FFFFFF</color>
+    <color name="edge">#3DFFFFFF</color>
+
+    <color name="ic_launcher_bg">#FF0A0E13</color>
+</resources>

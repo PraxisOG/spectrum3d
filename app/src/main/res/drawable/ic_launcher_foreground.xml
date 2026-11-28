@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tripod of axes with a marker hovering in the positive octant. Same three colours the
+     sliders use, so the icon and the graph agree. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M54,62 L34,73" android:strokeColor="#FF38BDF8" android:strokeWidth="4" android:strokeLineCap="round" />
+    <path android:pathData="M54,62 L74,73" android:strokeColor="#FFF472B6" android:strokeWidth="4" android:strokeLineCap="round" />
+    <path android:pathData="M54,62 L54,32" android:strokeColor="#FFA3E635" android:strokeWidth="4" android:strokeLineCap="round" />
+
+    <path android:pathData="M54,62 L44,56" android:strokeColor="#4DFFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M44,56 L44,46" android:strokeColor="#4DFFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" />
+
+    <path
+        android:pathData="M44,46 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0"
+        android:fillColor="#33FFFFFF" />
+    <path
+        android:pathData="M44,46 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0"
+        android:fillColor="#FFFFFFFF" />
+</vector>

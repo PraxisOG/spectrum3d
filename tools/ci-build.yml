@@ -1,0 +1,57 @@
+# GitHub Actions recipe for building this app on every push, kept here rather than in
+# .github/workflows because the credential that published this repo has scopes 'repo', 'gist' and
+# 'read:org' — no 'workflow' scope — and GitHub refuses to let such a token write anything under
+# .github/workflows. The first push was rejected for exactly that reason, so the file lives where a
+# token is allowed to put it.
+#
+# To turn continuous builds on:
+#
+#     mkdir -p .github/workflows
+#     git mv tools/ci-build.yml .github/workflows/build.yml
+#     git commit -m "Build the APK on every push" && git push
+#
+# ...from a checkout whose credential can write workflows. Until then, build locally:
+#
+#     JAVA_HOME=/path/to/jdk-21 ANDROID_HOME=/path/to/android-sdk ./gradlew assembleDebug
+#
+# The body below is otherwise the ordinary workflow: JDK 21, the SDK pieces this app needs (they are
+# not in a GitHub runner image), then assembleDebug and assembleRelease with the APKs uploaded.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Installs the command-line tools and accepts the SDK licences, which is what lets AGP
+      # pull platform 37 and build-tools on its own.
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # assembleDebug is the installable one (the debug key signs it automatically).
+      # assembleRelease proves the release variant still configures; without a keystore.properties
+      # on the runner it comes out unsigned, which is intentional.
+      - name: Build APKs
+        run: ./gradlew --no-daemon assembleDebug assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spectrum3d-apk
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

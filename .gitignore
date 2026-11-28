@@ -1,0 +1,19 @@
+# Build outputs
+.gradle/
+build/
+app/build/
+*.apk
+*.aab
+
+# Machine-local SDK paths
+local.properties
+
+# Signing material never belongs in the repo
+keystore.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+.kotlin/
