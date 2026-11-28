@@ -18,8 +18,10 @@ spinning after you let go.
 
 ## Install
 
-Grab the APK from the [latest release](../../releases/latest) and install it. Android will ask you
-to allow installing from that source once; that is the whole ceremony.
+Open **[Spectrum3D-1.0.apk](https://github.com/PraxisOG/spectrum3d/releases/download/v1.0/Spectrum3D-1.0.apk)**
+on the phone — or grab it from the [release page](../../releases), where there is also a
+`Spectrum3D-1.0-debug.apk` with logging if you want to watch it work. Android asks you to allow
+installing from that source once; that is the whole ceremony. Android 10 and up, any modern phone.
 
 The app needs **no permissions at all** — not storage, not camera. Photos you take go to
 `Pictures/Spectrum 3D` through the camera app, and photos you pick are copied into the app's own
