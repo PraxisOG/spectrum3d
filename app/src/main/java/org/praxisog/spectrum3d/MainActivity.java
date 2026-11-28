@@ -117,7 +117,8 @@ public final class MainActivity extends Activity {
     private void pushValues() {
         graph.setValues(seeks[0].getProgress() + 1, seeks[1].getProgress() + 1, seeks[2].getProgress() + 1);
         for (int i = 0; i < 3; i++) {
-            labels[i].setText(PhotoStore.LETTERS[i] + " " + (seeks[i].getProgress() + 1) + "/10");
+            labels[i].setText(getString(R.string.reading_format, PhotoStore.LETTERS[i],
+                    seeks[i].getProgress() + 1));
         }
     }
 

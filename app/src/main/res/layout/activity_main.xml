@@ -63,7 +63,7 @@
                 <TextView
                     android:id="@+id/valAutism"
                     style="@style/AxisValue"
-                    android:text="X 5/10" />
+                    android:text="@string/reading_default_x" />
             </LinearLayout>
 
             <SeekBar
@@ -82,7 +82,7 @@
                 android:layout_height="54dp"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/thumb_bg"
-                android:contentDescription="Autism photo"
+                android:contentDescription="@string/photo_autism"
                 android:padding="3dp"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_add_photo" />
@@ -109,7 +109,7 @@
                 <TextView
                     android:id="@+id/valAdhd"
                     style="@style/AxisValue"
-                    android:text="Y 5/10" />
+                    android:text="@string/reading_default_y" />
             </LinearLayout>
 
             <SeekBar
@@ -128,7 +128,7 @@
                 android:layout_height="54dp"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/thumb_bg"
-                android:contentDescription="ADHD photo"
+                android:contentDescription="@string/photo_adhd"
                 android:padding="3dp"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_add_photo" />
@@ -155,7 +155,7 @@
                 <TextView
                     android:id="@+id/valOcd"
                     style="@style/AxisValue"
-                    android:text="Z 5/10" />
+                    android:text="@string/reading_default_z" />
             </LinearLayout>
 
             <SeekBar
@@ -174,7 +174,7 @@
                 android:layout_height="54dp"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/thumb_bg"
-                android:contentDescription="OCD photo"
+                android:contentDescription="@string/photo_ocd"
                 android:padding="3dp"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_add_photo" />
@@ -215,9 +215,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="end"
-                android:text="drag the cube to steer it"
+                android:text="@string/hint_steering"
                 android:textColor="@color/ink_dim"
-                android:textSize="10sp" />
+                android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

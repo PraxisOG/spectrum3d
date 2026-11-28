@@ -14,4 +14,19 @@
     <string name="photo_failed">Could not read that photo.</string>
     <string name="photo_removed">Photo removed.</string>
     <string name="tap_to_close">tap anywhere to close</string>
+
+    <!-- The reading under each axis, e.g. "X 7/10". The letter comes from PhotoStore so the axis
+         order lives in exactly one place. -->
+    <string name="reading_format">%1$s %2$d/10</string>
+
+    <!-- Placeholders for the layout preview; the real numbers are written in onCreate. -->
+    <string name="reading_default_x">X 5/10</string>
+    <string name="reading_default_y">Y 5/10</string>
+    <string name="reading_default_z">Z 5/10</string>
+
+    <string name="photo_autism">Autism photo</string>
+    <string name="photo_adhd">ADHD photo</string>
+    <string name="photo_ocd">OCD photo</string>
+
+    <string name="hint_steering">drag the cube to steer it</string>
 </resources>

@@ -1,11 +1,13 @@
 package org.praxisog.spectrum3d;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
+import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
@@ -59,13 +61,26 @@ public final class SpectrumView extends View {
     private final Paint axisLine = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint drop = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint core = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint valueText = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint pointText = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** Dark stroke drawn under the point label so it stays readable over the halo and the grid. */
     private final Paint pointOutline = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /**
+     * The glow behind the marker, drawn once into a small bitmap at construction and then pasted
+     * wherever the marker happens to be. A gradient has no position to update, and building a new one
+     * every frame is how a slow turn starts to stutter; scaling a pre-made sprite instead has obvious
+     * behaviour and allocates nothing at draw time.
+     */
+    private Bitmap glowSprite;
+    private final Paint glowPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final RectF glowRect = new RectF();
+
+    /** The pool of light behind the whole cube, rebuilt only when the view actually changes size. */
+    private Shader bgPool;
+    private float bgPoolRadius = -1f;
 
     private final float[] p = new float[3];
     private final float[] q = new float[3];
@@ -91,15 +106,18 @@ public final class SpectrumView extends View {
         super(context, attrs, defStyleAttr);
         float density = getResources().getDisplayMetrics().density;
 
-        axisColors[0] = 0xFF38BDF8;   // X, autism
-        axisColors[1] = 0xFFF472B6;   // Y, ADHD
-        axisColors[2] = 0xFFA3E635;   // Z, OCD
+        // Every colour here comes from colours.xml, including the three axis colours the sliders and
+        // the launcher icon use, so a change there is a change everywhere at once. Handwriting them a
+        // second time in here is how the two drift: grid lines were already 5C against 59.
+        axisColors[0] = color(R.color.axis_x);   // X, autism
+        axisColors[1] = color(R.color.axis_y);   // Y, ADHD
+        axisColors[2] = color(R.color.axis_z);   // Z, OCD
 
-        gridFaint.setColor(0x1FFFFFFF);
+        gridFaint.setColor(color(R.color.grid_faint));
         gridFaint.setStrokeWidth(0.8f * density);
-        gridStrong.setColor(0x5CFFFFFF);
+        gridStrong.setColor(color(R.color.grid_strong));
         gridStrong.setStrokeWidth(1.1f * density);
-        outline.setColor(0x40FFFFFF);
+        outline.setColor(color(R.color.edge));
         outline.setStrokeWidth(1.4f * density);
         axisLine.setStrokeWidth(2.4f * density);
         axisLine.setStrokeCap(Paint.Cap.ROUND);
@@ -107,16 +125,25 @@ public final class SpectrumView extends View {
         drop.setPathEffect(new DashPathEffect(new float[] {5f * density, 4f * density}, 0f));
         dot.setStrokeWidth(2f * density);
         core.setColor(Color.WHITE);
-        halo.setStyle(Paint.Style.FILL);
 
-        label.setColor(0xFFE7EDF5);
+        // Bake the glow once. 96 px is more than enough for a 40 dp dot on any screen we run on, and
+        // bilinear scaling it into place is what the FILTER_BITMAP_FLAG paint is for.
+        int sprite = 96;
+        glowSprite = Bitmap.createBitmap(sprite, sprite, Bitmap.Config.ARGB_8888);
+        Paint glowFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glowFill.setShader(new RadialGradient(sprite / 2f, sprite / 2f, sprite / 2f,
+                new int[] {0x66FFFFFF, 0x22FFFFFF, 0x00FFFFFF},
+                new float[] {0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+        new Canvas(glowSprite).drawCircle(sprite / 2f, sprite / 2f, sprite / 2f, glowFill);
+
+        label.setColor(color(R.color.ink));
         label.setTextAlign(Paint.Align.CENTER);
         label.setFakeBoldText(true);
         label.setLetterSpacing(0.10f);
         label.setTextSize(11f * density);
         valueText.setTextAlign(Paint.Align.CENTER);
         valueText.setTextSize(11f * density);
-        pointText.setColor(0xFFD6DEE9);
+        pointText.setColor(color(R.color.point_label));
         pointText.setTextAlign(Paint.Align.CENTER);
         pointText.setTextSize(10f * density);
         pointText.setTypeface(Typeface.MONOSPACE);
@@ -124,7 +151,7 @@ public final class SpectrumView extends View {
         pointOutline.setStyle(Paint.Style.STROKE);
         pointOutline.setStrokeWidth(4.5f * density);
         pointOutline.setStrokeJoin(Paint.Join.ROUND);
-        pointOutline.setColor(0xF0070B11);
+        pointOutline.setColor(color(R.color.point_label_outline));
 
         measureLabelWidth();
         setClickable(true);
@@ -233,9 +260,16 @@ public final class SpectrumView extends View {
         cam.setViewport(w, h, labelHalfWidth, label.getTextSize() + 14f * dp());
 
         // A soft pool of light behind the cube, so it reads as an object rather than a wireframe.
-        bg.setShader(new RadialGradient(cam.originX(), cam.originY(), cam.scale() * 8.5f,
-                new int[] {0x2A2E4A, 0x14203050, 0x00000000},
-                new float[] {0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+        // Built once and only revisited when the size changes: this is the animation loop, and a
+        // fresh shader every frame is how a smooth turn turns into stutter on a cheap phone.
+        float pool = cam.scale() * 8.5f;
+        if (bgPool == null || Math.abs(pool - bgPoolRadius) > 0.5f) {
+            bgPoolRadius = pool;
+            bgPool = new RadialGradient(cam.originX(), cam.originY(), pool,
+                    new int[] {0x2A2E4A, 0x14203050, 0x00000000},
+                    new float[] {0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
+            bg.setShader(bgPool);
+        }
         canvas.drawRect(0, 0, w, h, bg);
 
         drawFarWalls(canvas);
@@ -348,10 +382,8 @@ public final class SpectrumView extends View {
     private void drawMarker(Canvas canvas) {
         cam.project(vx, vy, vz, p);
         float haloRadius = 20f * dp();
-        halo.setShader(new RadialGradient(p[0], p[1], haloRadius,
-                new int[] {0x66FFFFFF, 0x22FFFFFF, 0x00FFFFFF},
-                new float[] {0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawCircle(p[0], p[1], haloRadius, halo);
+        glowRect.set(p[0] - haloRadius, p[1] - haloRadius, p[0] + haloRadius, p[1] + haloRadius);
+        canvas.drawBitmap(glowSprite, null, glowRect, glowPaint);
 
         // drawDrops leaves the shared dot paint at part alpha for the landing points; the marker
         // ring wants to be solid.
@@ -373,6 +405,14 @@ public final class SpectrumView extends View {
 
     private float dp() {
         return getResources().getDisplayMetrics().density;
+    }
+
+    /**
+     * A colour from colours.xml. A View is not a Context, so this has to go through getContext(),
+     * and it exists mainly so the constructor reads as a list of colours rather than a chain of calls.
+     */
+    private int color(int resId) {
+        return getContext().getColor(resId);
     }
 
     // ---------------------------------------------------------------- touch

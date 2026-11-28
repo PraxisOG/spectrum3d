@@ -13,7 +13,12 @@
 
     <color name="grid_faint">#1FFFFFFF</color>
     <color name="grid_strong">#59FFFFFF</color>
-    <color name="edge">#3DFFFFFF</color>
+    <color name="edge">#40FFFFFF</color>
+
+    <!-- The readings printed under the plotted point: a light fill with a dark stroke under it, so
+         the label stays legible over a wall grid or the marker's own glow. -->
+    <color name="point_label">#FFD6DEE9</color>
+    <color name="point_label_outline">#F0070B11</color>
 
     <color name="ic_launcher_bg">#FF0A0E13</color>
 </resources>

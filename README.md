@@ -62,6 +62,19 @@ keyPassword=...
 
 Without it `assembleRelease` still succeeds and hands you an unsigned APK, which is what CI wants.
 
+There is a GitHub Actions recipe for all of this at `tools/ci-build.yml`, but it is not wired up: the
+credential that published this repo has no `workflow` scope, and GitHub will not let such a token
+write anything under `.github/workflows`. The header of that file says how to turn it on. Until then
+the build is a local affair, and `./gradlew testDebugUnitTest assembleDebug` is the whole of it.
+
+## Keeping the colours straight
+
+Axis colours, grid lines, ink and the dark outline under the readings all live in `colors.xml`, and
+the custom `View` reads them from there instead of carrying its own copies — it used to, and the grid
+lines quietly drifted from `59` to `5C` between the two. The unit-test preview carries its own hex
+strings because a JVM test cannot inflate resources; `GeometryPreviewTest` is the place to update if
+you change one.
+
 ## How the cube works
 
 No OpenGL, no game engine, no third-party libraries at all — one custom `View` and hand-written

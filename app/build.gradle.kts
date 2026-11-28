@@ -71,6 +71,15 @@ android {
             }
         }
     }
+
+    lint {
+        // Lint suggests folding mipmap-anydpi-v26 into mipmap-anydpi now that minSdk is 29. Tried it:
+        // the build then failed to find @mipmap/ic_launcher at all, and the adaptive icon needs that
+        // qualifier anyway to keep old devices from loading adaptive-icon XML. The suggestion is
+        // harmless to decline, so it is declined here in the open rather than left as a warning that
+        // reads like an oversight.
+        disable += "ObsoleteSdkInt"
+    }
 }
 
 // No AndroidX, no Compose, no third-party libraries in the app itself: the whole UI is framework
